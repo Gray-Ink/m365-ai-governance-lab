@@ -7,3 +7,11 @@
 | Remove a single grant from a copy. | Finance still has G04. Removing all D04 grants breaks two answers. | The simulation does not address nested groups or propagation delays. |
 | Ship a self-contained static viewer. | The same evidence can be replayed offline without a service. | All example data is inspectable. Only fictional records belong here. |
 | Keep a hand-written key and a standard-library acceptance check. | A mistaken rule cannot silently regenerate its own expected answers. | Intentional changes require separate review of the policy, key and report. |
+| Separate the access review from the question count. | One role and document pair can affect multiple answers, or none of the fixed prompts. | Reviewers must read both the matrix and the answer evidence. |
+| Rebuild the grant sets during rollback and retest. | Comparing every citation and path catches changes that a matching count can miss. | These checks demonstrate reversibility only in memory. |
+
+## Optional wording
+
+The default run has no language model, network client or model credentials. A test can pass a trusted local callable as `answer(..., rephrase=callback)`. The adapter receives one sentence at a time, after access filtering, only when an approved alternate exists. Only an exact reviewed alternative for that sentence is accepted. Exceptions, blank text, new numbers and other unapproved output fall back to the original fact. The adapter cannot choose sources or change citations.
+
+Only the two mixed-question facts have alternatives. The tests use local functions to exercise the contract. They make no claim about an actual model.
