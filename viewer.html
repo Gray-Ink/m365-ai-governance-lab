@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Permission review | Microsoft 365 AI Governance Lab</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f1f5f4;color:#142e37;font:17px/1.5 system-ui,sans-serif}
+main{width:min(990px,92%);margin:4vh auto}
+header,nav,.line,.controls{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+header{border-top:4px solid #187260;padding:18px 0}
+small,label,.label{font:600 13px/1.6 ui-monospace,monospace;color:#405e64;letter-spacing:.04em}
+h1,h2,p{margin:0}
+h1{font-size:clamp(1.9rem,5vw,2.8rem);letter-spacing:-.045em;margin-bottom:18px}
+h2{font-size:clamp(1.4rem,3vw,1.85rem);line-height:1.28;letter-spacing:-.025em;margin:12px 0 24px}
+button,select{font:600 16px system-ui;color:inherit;border:1px solid #94aaa9;border-radius:7px;padding:11px 15px;background:white;cursor:pointer}
+button:hover,select:hover{background:#e1f0ec}
+button[aria-pressed=true]{background:#123e46;color:white;border-color:#123e46}
+:focus-visible{outline:3px solid #aa480a;outline-offset:3px}
+nav{justify-content:start;gap:8px;margin-bottom:18px}
+.controls{border-bottom:1px solid #ccdcd9;padding-bottom:20px}
+select{display:block;max-width:100%;margin-top:5px}
+.group{display:flex;gap:6px;margin-top:5px}
+section{padding:clamp(16px,4vw,36px);background:white;border:1px solid #cbdad7;border-radius:14px}
+.grid{display:grid;grid-template-columns:210px 1fr;gap:32px;margin-top:24px}
+#questions{display:grid;gap:7px;margin-top:10px}
+#questions button{text-align:left;font-size:15px}
+#answer{background:#eaf6f0;border-left:4px solid #187260;padding:16px 20px}
+#answer p{margin-top:6px;font-size:19px;font-weight:500}
+#sources{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+#sources span{font-size:14px;border:1px solid #cbdad7;border-radius:6px;padding:6px 10px}
+#trace p{margin:12px 0}
+#trace article{padding:14px 0;border-top:1px solid #cbdad7}
+footer{margin:20px 0;font-size:14px;color:#405e64}
+@media(max-width:740px){main{margin-top:14px}.grid{grid-template-columns:1fr;gap:22px}#questions{display:flex;flex-wrap:wrap}#questions button{padding:10px 12px}.detail{display:none}header{gap:4px}nav button{padding:11px}}
+</style>
+<main>
+<header><small>MICROSOFT 365 AI GOVERNANCE LAB</small><small id="policy"></small></header>
+<h1>Permission review</h1>
+<nav aria-label="View">
+<button id="view" aria-pressed="true">Answers</button>
+<button id="audit" aria-pressed="false">Reviewer notes</button>
+</nav>
+<section id="player" aria-label="Answer replay">
+<div class="controls">
+<label>ROLE<select id="role"><option>Employee</option><option>Finance reviewer</option></select></label>
+<div><div class="label">SNAPSHOT</div>
+<div class="group" role="group" aria-label="Snapshot">
+<button id="Before" aria-pressed="true">Before</button>
+<button id="After" aria-pressed="false">After</button>
+</div></div></div>
+<div class="grid"><div><div class="label">QUESTION</div><div id="questions"></div></div>
+<div aria-live="polite" aria-atomic="true">
+<small id="context"></small><h2 id="prompt"></h2>
+<div id="answer"></div><div id="sources"></div>
+</div></div>
+</section>
+<section id="trace" hidden aria-label="Reviewer notes"></section>
+<footer>Independent offline simulation. All identities and records are fictional public examples.
+The selector changes the display only. Anyone with this file can read every example.</footer>
+<noscript>Enable JavaScript to switch examples in this local file.</noscript>
+</main>
+<script type="application/json" id="data">{{DATA}}</script>
+<script>
+const el = id => document.getElementById(id)
+const data = JSON.parse(el("data").textContent)
+let snapshot = "Before", current = "Q5"
+const topics = {Q1:"Travel & meeting",Q2:"Support hours",Q3:"Renewal",Q4:"Budget review",Q5:"Mixed question"}
+function add(parent, tag, text){
+  const node = document.createElement(tag)
+  node.textContent = text
+  parent.append(node)
+  return node
+}
+function pressed(id, value){ el(id).setAttribute("aria-pressed", String(value)) }
+function refresh(){
+  const role = el("role").value
+  const facts = data.results[snapshot].answers[role][current]
+  for(const id of Object.keys(data.questions)) pressed(id, id === current)
+  for(const name of Object.keys(data.results)) pressed(name, name === snapshot)
+  el("context").textContent = role + " / " + snapshot + " / " + current
+  el("prompt").textContent = data.questions[current]
+  el("answer").replaceChildren()
+  el("sources").replaceChildren()
+  add(el("answer"),"small","ANSWER")
+  if(!facts.length) add(el("answer"),"p","No information available.")
+  for(const fact of facts){
+    add(el("answer"),"p",fact.fact)
+    add(el("sources"),"span",fact.id + " · " + fact.title)
+  }
+}
+function showNotes(active){
+  el("player").hidden = active
+  el("trace").hidden = !active
+  pressed("view",!active)
+  pressed("audit",active)
+}
+el("policy").textContent = "POLICY " + data.policy.version + " / SIMULATION"
+el("view").onclick = () => showNotes(false)
+el("audit").onclick = () => showNotes(true)
+el("role").onchange = refresh
+for(const name of Object.keys(data.results)){
+  el(name).onclick = () => { snapshot = name; refresh() }
+}
+for(const [id,question] of Object.entries(data.questions)){
+  const button = add(el("questions"),"button",id)
+  button.id = id
+  button.setAttribute("aria-label",id + " " + question)
+  add(button,"span","  " + topics[id]).className = "detail"
+  button.onclick = () => { current = id; refresh() }
+}
+const trace = el("trace")
+add(trace,"small","REVIEWER NOTES / FICTIONAL RECORDS")
+add(trace,"h2","Who could read D04?")
+add(trace,"p","Intended audience for D04 — " + data.policy.audiences.D04.join(", "))
+for(const [role,groups] of Object.entries(data.memberships)){
+  const paths = Object.entries(data.grants).filter(([, [group,doc]]) => doc === "D04" && groups.includes(group))
+  add(trace,"p",role + " → " + paths.map(([id,[group]]) => group + " (" + id + ")").join(" or ") + " → D04")
+}
+add(trace,"p","Remove G07 from the Staff group. Keep G04 for Finance. Replay both roles, then select Before to inspect the original state.")
+for(const [state,result] of Object.entries(data.results)){
+  const row = add(trace,"article","")
+  add(row,"strong",state)
+  add(row,"p",data.summary[state])
+  for(const issue of result.issues) add(row,"div",[issue.prompt,issue.role,issue.doc,issue.kind].join(" · "))
+}
+refresh()
+</script>
+</html>
