@@ -1,5 +1,6 @@
 """Run the same matrix checks offline with just Python, including in CI."""
 from lab import corrected, load, read, simulate
+from review import review
 
 KEY = read("tests/answer_key.json")
 CASES = [(state, role, qid) for state in ("Before", "After")
@@ -36,6 +37,22 @@ def check_scope_and_business_continuity(data):
     assert corrected(data["grants"]) == {k: v for k, v in data["grants"].items() if k != "G07"}
 
 
+def check_review(data):
+    audit = review(data, simulate(data))
+    stages = audit["stages"]
+    assert [stage["open"] for stage in stages.values()] == [1, 0, 1, 0]
+    assert stages["Rollback"]["matches"] and stages["Retest"]["matches"]
+    assert audit["finance_unchanged"] == 5
+    assert audit["overcorrection"] == [
+        {"kind": "loss", "role": "Finance reviewer", "prompt": q, "doc": "D04"}
+        for q in ("Q3", "Q5")]
+    finding = stages["Before"]["matrix"]["Employee"]["D04"]
+    assert finding["owner"] and finding["next"]
+    assert finding["paths"] == {"G07": "Staff"}
+    assert stages["After"]["matrix"]["Finance reviewer"]["D04"]["paths"] == {"G04": "Finance"}
+    assert simulate(data, rephrase=lambda _: "Unapproved") == simulate(data)
+
+
 if __name__ == "__main__":
     if not __debug__:
         raise SystemExit("Run without Python optimization to enable assertions")
@@ -44,4 +61,5 @@ if __name__ == "__main__":
     for state, role, qid in CASES:
         check_answer_key(data, state, role, qid)
     check_scope_and_business_continuity(data)
-    print(f"Policy, {len(CASES)} answers and continuity checks passed")
+    check_review(data)
+    print(f"Policy, {len(CASES)} answers, continuity, rollback, retest and fallback passed")

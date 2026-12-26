@@ -12,7 +12,9 @@ jobs:
           persist-credentials: false
       - name: Check policy and all 20 cases with the runner's Python
         run: python3 -m tests.acceptance
-      - name: Rebuild and compare the example
+      - name: Rebuild and compare all three examples
         run: |
           python3 report.py
           cmp examples/report.html out/report.html
+          cmp examples/before-after.csv out/before-after.csv
+          cmp examples/executive-summary.html out/executive-summary.html

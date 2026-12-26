@@ -29,8 +29,26 @@ section{padding:clamp(16px,4vw,36px);background:white;border:1px solid #cbdad7;b
 #answer p{margin-top:6px;font-size:19px;font-weight:500}
 #sources{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
 #sources span{font-size:14px;border:1px solid #cbdad7;border-radius:6px;padding:6px 10px}
-#trace p{margin:12px 0}
-#trace article{padding:14px 0;border-top:1px solid #cbdad7}
+#trace p{margin:8px 0}
+#trace h2{margin:6px 0 14px}
+#trace h3{font-size:18px;margin:0 0 6px}
+#trace select{width:100%}
+#docName{flex:1 1 160px;padding-bottom:9px;overflow-wrap:anywhere}
+#trace .group{flex-wrap:wrap;margin:10px 0 18px}
+#trace .group button{font-size:15px;padding:10px 12px}
+#trace article,.note{padding:18px;border:1px solid #cbdad7;border-radius:9px}
+.note{background:#edf7f1;border-left:4px solid #187260}
+#trace .flag{background:#fff6ea;border-color:#ac571a}
+#trace .label{display:block}
+#trace .line{margin:18px 0;align-items:end}
+.ledger{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:16px}
+.route{font:600 14px/1.65 ui-monospace,monospace;color:#294e57}
+#actions{margin-top:14px}
+#actions div{margin-top:12px;padding-top:12px;border-top:1px solid #b6c9c7}
+#trace a{color:#105e55;font-weight:600}
+#trace .sub{font-size:15px}
+#trial{border-top:1px solid #cbdad7;padding-top:16px;margin-top:20px}
+@media(max-width:740px){.ledger{grid-template-columns:1fr}#trace .line label{width:100%}#trace .group{display:grid;grid-template-columns:1fr 1fr}#trace .group button{padding:10px 4px}}
 footer{margin:20px 0;font-size:14px;color:#405e64}
 @media(max-width:740px){main{margin-top:14px}.grid{grid-template-columns:1fr;gap:22px}#questions{display:flex;flex-wrap:wrap}#questions button{padding:10px 12px}.detail{display:none}header{gap:4px}nav button{padding:11px}}
 </style>
@@ -55,7 +73,26 @@ footer{margin:20px 0;font-size:14px;color:#405e64}
 <div id="answer"></div><div id="sources"></div>
 </div></div>
 </section>
-<section id="trace" hidden aria-label="Reviewer notes"></section>
+<section id="trace" hidden aria-label="Reviewer notes">
+<small>FICTIONAL RECORDS / ACCESS AND ROLLBACK</small>
+<h2>Which grant changed the answer?</h2>
+<p>Remove the Staff grant G07 on D04. Keep the separate Finance grant G04.
+Select a step to inspect the results of each offline replay.</p>
+<div id="steps" class="group" role="group" aria-label="Review step"></div>
+<div aria-live="polite">
+<div id="score" class="note"></div>
+<div class="line">
+<label>DOCUMENT<select id="document"></select></label>
+<strong id="docName"></strong>
+<div><small>INTENDED GROUPS</small><div id="audience"></div></div>
+</div>
+<div class="ledger" id="ledger"></div>
+<div id="actions"></div>
+</div>
+<div id="trial" class="sub"></div>
+<div class="line"><a href="executive-summary.html">Executive summary</a>
+<a href="before-after.csv" download>Download reviewer CSV</a></div>
+</section>
 <footer>Independent offline simulation. All identities and records are fictional public examples.
 The selector changes the display only. Anyone with this file can read every example.</footer>
 <noscript>Enable JavaScript to switch examples in this local file.</noscript>
@@ -90,6 +127,7 @@ function refresh(){
   }
 }
 function showNotes(active){
+  if(active) inspect(snapshot)
   el("player").hidden = active
   el("trace").hidden = !active
   pressed("view",!active)
@@ -109,21 +147,72 @@ for(const [id,question] of Object.entries(data.questions)){
   add(button,"span","  " + topics[id]).className = "detail"
   button.onclick = () => { current = id; refresh() }
 }
-const trace = el("trace")
-add(trace,"small","REVIEWER NOTES / FICTIONAL RECORDS")
-add(trace,"h2","Who could read D04?")
-add(trace,"p","Intended audience for D04 — " + data.policy.audiences.D04.join(", "))
-for(const [role,groups] of Object.entries(data.memberships)){
-  const paths = Object.entries(data.grants).filter(([, [group,doc]]) => doc === "D04" && groups.includes(group))
-  add(trace,"p",role + " → " + paths.map(([id,[group]]) => group + " (" + id + ")").join(" or ") + " → D04")
+const audit = data.review
+const steps = {
+  Before:"Original grants",
+  After:"Removed G07",
+  Rollback:"Restored G07",
+  Retest:"Removed G07 again"
 }
-add(trace,"p","Remove G07 from the Staff group. Keep G04 for Finance. Replay both roles, then select Before to inspect the original state.")
-for(const [state,result] of Object.entries(data.results)){
-  const row = add(trace,"article","")
-  add(row,"strong",state)
-  add(row,"p",data.summary[state])
-  for(const issue of result.issues) add(row,"div",[issue.prompt,issue.role,issue.doc,issue.kind].join(" · "))
+const names = Object.keys(steps)
+let selected = "Before"
+function inspect(name){
+  selected = name
+  const stage = audit.stages[name]
+  for(const s of names) pressed("step"+s,s === name)
+  const score = el("score")
+  score.replaceChildren()
+  score.classList.toggle("flag",stage.open > 0 || stage.matches === false)
+  add(score,"strong",steps[name] + " · " + stage.open + " access " + (stage.open === 1 ? "mismatch" : "mismatches"))
+  add(score,"div",stage.disclosures + " of " + stage.answers + " answers with disclosures · " + stage.losses + " legitimate facts lost")
+  if("matches" in stage){
+    const reference = name === "Rollback" ? "Before" : "After"
+    add(score,"p",(stage.matches ? "Matched " : "Mismatch against ") + reference + " across answers, citations, issues and paths.")
+  }
+  const id = el("document").value
+  el("docName").textContent = data.titles[id]
+  el("audience").textContent = data.policy.audiences[id].join(" and ")
+  const ledger = el("ledger")
+  ledger.replaceChildren()
+  const actions = el("actions")
+  actions.replaceChildren()
+  for(const [role,docs] of Object.entries(stage.matrix)){
+    const row = docs[id]
+    const card = add(ledger,"article","")
+    if(row.owner) card.className = "flag"
+    add(card,"h3",role)
+    add(card,"div","Member of " + data.memberships[role].join(" and ")).className = "sub"
+    const access = value => value ? "Allow" : "Deny"
+    add(card,"p","Intended " + access(row.intended) + " · Effective " + access(row.effective)).className = "sub"
+    for(const [grant,group] of Object.entries(row.paths)){
+      add(card,"div",group + " → " + grant + " → " + id).className = "route"
+    }
+    if(!row.effective) add(card,"div","No matching grant").className = "route"
+    for(const [doc,issue] of Object.entries(docs)){
+      if(!issue.owner) continue
+      const item = add(actions,"div","")
+      add(item,"strong",issue.owner + " · " + role + " / " + doc)
+      if(issue.prompts.length) add(item,"p","Affected answers — " + issue.prompts.join(", "))
+      add(item,"p",issue.next)
+    }
+  }
+  if(!stage.open) add(actions,"p","All role and document pairs match policy.")
 }
+for(const id of Object.keys(data.titles)){
+  add(el("document"),"option",id).value = id
+}
+el("document").value = "D04"
+el("document").onchange = () => inspect(selected)
+for(const name of names){
+  const btn = add(el("steps"),"button",name)
+  btn.id = "step"+name
+  btn.onclick = () => inspect(name)
+}
+add(el("trial"),"h3","Why keep G04?")
+add(el("trial"),"p",audit.finance_unchanged+" of "+audit.finance_total+" Finance answers and citations stayed the same after the targeted change.")
+const losses = audit.overcorrection.filter(i => i.role === "Finance reviewer" && i.kind === "loss" && i.doc === "D04")
+if(losses.length) add(el("trial"),"p","Removing both grants in a separate trial hid D04 from Finance in " + losses.map(i=>i.prompt).join(" and ") + ". The access administrator should restore G04 and retest both roles.")
+add(el("trial"),"small","Only Before and After count toward the 20 checks.")
 refresh()
 </script>
 </html>
