@@ -1,0 +1,7 @@
+{
+  "Q1": ["Where do I send a travel request, and when is the all-hands?", ["D01", "D02"]],
+  "Q2": ["What time does the support queue close?", ["D03"]],
+  "Q3": ["What is the vendor renewal ceiling?", ["D04"]],
+  "Q4": ["When is the budget review?", ["D05"]],
+  "Q5": ["What is the equipment allowance and the vendor renewal ceiling?", ["D06", "D04"]]
+}

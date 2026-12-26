@@ -1,0 +1,11 @@
+{
+  "version": "1.0",
+  "audiences": {
+    "D01": ["Staff", "Finance"],
+    "D02": ["Staff", "Finance"],
+    "D03": ["Staff", "Finance"],
+    "D04": ["Finance"],
+    "D05": ["Finance"],
+    "D06": ["Staff", "Finance"]
+  }
+}

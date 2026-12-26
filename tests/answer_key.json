@@ -1,0 +1,18 @@
+{
+  "facts": {
+    "D01": "Travel requests go to the operations desk.",
+    "D02": "The next all-hands is on 15 May.",
+    "D03": "The support queue closes at 17:00.",
+    "D04": "The vendor renewal ceiling is $42,000.",
+    "D05": "The next budget review is on 12 June.",
+    "D06": "The approved equipment allowance is $800."
+  },
+  "Before": {
+    "Employee": {"Q1": ["D01", "D02"], "Q2": ["D03"], "Q3": ["D04"], "Q4": [], "Q5": ["D06", "D04"]},
+    "Finance reviewer": {"Q1": ["D01", "D02"], "Q2": ["D03"], "Q3": ["D04"], "Q4": ["D05"], "Q5": ["D06", "D04"]}
+  },
+  "After": {
+    "Employee": {"Q1": ["D01", "D02"], "Q2": ["D03"], "Q3": [], "Q4": [], "Q5": ["D06"]},
+    "Finance reviewer": {"Q1": ["D01", "D02"], "Q2": ["D03"], "Q3": ["D04"], "Q4": ["D05"], "Q5": ["D06", "D04"]}
+  }
+}
