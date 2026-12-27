@@ -143,7 +143,8 @@ for(const name of Object.keys(data.results)){
 for(const [id,question] of Object.entries(data.questions)){
   const button = add(el("questions"),"button",id)
   button.id = id
-  button.setAttribute("aria-label",id + " " + question)
+  button.setAttribute("aria-label", id + " " + topics[id])
+  button.setAttribute("aria-description", question)
   add(button,"span","  " + topics[id]).className = "detail"
   button.onclick = () => { current = id; refresh() }
 }
