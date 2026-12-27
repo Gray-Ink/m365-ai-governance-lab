@@ -6,6 +6,7 @@ import json
 from pathlib import Path
 from string import Template
 
+from consultation import consult, consultation_html, worksheet
 from lab import ROOT, load, simulate
 from review import metrics, review
 
@@ -94,7 +95,10 @@ def executive_summary(data, audit):
 def generate(data, output):
     results = simulate(data)
     audit = review(data, results)
-    files = {"report.html": render(data, results, audit),
+    plan = consult(data, audit)
+    files = {"readiness.html": consultation_html(plan),
+             "readiness.csv": worksheet(plan),
+             "report.html": render(data, results, audit),
              "before-after.csv": comparison(data, results, audit),
              "executive-summary.html": executive_summary(data, audit)}
     output.mkdir(exist_ok=True)
@@ -109,6 +113,7 @@ def generate(data, output):
         stage = audit["stages"][name]
         print(name, "matched" if stage["matches"] else "mismatch",
               "| disclosing answers:", stage["disclosures"])
+    print(f"Readiness: hold rollout | {len(plan['topics'])} topics | tenant evidence unverified")
     for name in files:
         print((output / name).as_posix())
 

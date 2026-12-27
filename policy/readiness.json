@@ -1,0 +1,86 @@
+{
+  "sharing": {
+    "title": "Sharing and ownership",
+    "question": "Who should be able to read the renewal notes?",
+    "owner": "Finance document owner",
+    "evidence": "No site inventory, owner attestation, sharing links or live memberships were inspected.",
+    "policy": "Only Finance needs the renewal ceiling. Both people need the equipment guide.",
+    "control": "Review direct, inherited and link access with the owner. In the fixture, remove only G07 from D04 and keep Finance grant G04.",
+    "prerequisites": "An owner-approved audience list, two scoped test identities, the exact site and document paths, and verified SharePoint access rights for each account.",
+    "test": "Compare effective access to all six files for both people. Require D04 and D05 to be unavailable to the employee, D04 to open for Finance and D06 to open for both. Record the path behind each result.",
+    "next": "Obtain an owner attestation and a dated access matrix. Investigate every unexpected path before a pilot.",
+    "sources": "Access and licensing"
+  },
+  "labels": {
+    "title": "Sensitivity labels",
+    "question": "What protection should travel with a copy?",
+    "owner": "Information protection lead",
+    "evidence": "The fixture identifies a Finance audience. It has no label assignments, encryption settings or client behavior.",
+    "policy": "Classify renewal notes as Finance confidential. Decide explicitly whether a downloaded copy must stay readable only by Finance.",
+    "control": "Use an item-level sensitivity label with reviewed encryption rights if protection must follow the file. Review the underlying sharing grant separately.",
+    "prerequisites": "Agreed taxonomy, label publication to test users, a supported file and client, and licensing for the chosen labeling and encryption features.",
+    "test": "In an approved isolated test, compare classification-only and encrypted fictional copies. Verify the label persists. For the protected copy, require Finance to open it and the employee to be denied. Check the original access paths separately.",
+    "next": "Document the label configuration and obtain approval for the expected behavior of downloaded copies.",
+    "sources": "Labels and retention"
+  },
+  "dlp": {
+    "title": "Data loss prevention",
+    "question": "May an authorized reader use the file in an AI answer?",
+    "owner": "Data protection lead",
+    "evidence": "No DLP policy, match event or Copilot response was observed. The Finance answer tests document access only.",
+    "policy": "For a proposed stricter scenario, let Finance open D04 but exclude its content from Copilot summaries. Keep D06 usable.",
+    "control": "Evaluate a Microsoft Purview data loss prevention (DLP) rule that excludes files with the chosen sensitivity label from processing in the supported Copilot experience.",
+    "prerequisites": "Check the exact Copilot surface, assigned entitlements, supported file location, label and rule scope. Verify the E5 requirement for this label condition. Confirm rule propagation.",
+    "test": "Use a unique fictional marker in the labeled file and a distinct permitted control. Verify Finance can open both. Require a matching policy event, exclusion of the restricted marker and a working control response. A citation alone cannot establish use of the content.",
+    "next": "Confirm whether the business wants this additional restriction. Define the event and control response needed to judge the test.",
+    "sources": "Copilot DLP"
+  },
+  "retention": {
+    "title": "Retention",
+    "question": "What should survive deletion, and for how long?",
+    "owner": "Records manager",
+    "evidence": "The simulator has no retention clock, deletion events, preserved copies, holds or approved records schedule.",
+    "policy": "Choose a retention trigger, duration and end action for renewal records. Decide separately how to handle AI interactions. Leave periods unset until approved.",
+    "control": "Map the approved schedule to the relevant retention policies or labels. Check overlapping policies and holds before any disposition.",
+    "prerequisites": "Records approval, known workloads, eligible licensing for the chosen scope, a controlled test location, elapsed processing time and permitted evidence access.",
+    "test": "For a separately approved lifecycle test, compare in-scope and out-of-scope fictional items. Verify preservation during the required period and the expected end action after expiry, accounting for holds and processing delays. Check access independently.",
+    "next": "Request the signed schedule, exceptions and test evidence from the records owner. Do not infer deletion from an empty search.",
+    "sources": "Labels and retention"
+  },
+  "tools": {
+    "title": "Unapproved AI tools",
+    "question": "Where could staff take a copy outside the approved workflow?",
+    "owner": "Security operations lead",
+    "evidence": "No device or network telemetry is present. An offline run says nothing about actual AI service use.",
+    "policy": "Allow approved destinations for permitted data only. Route new tools through a documented review and time-limited exception process.",
+    "control": "Compare an approved app list with authorized discovery data. Investigate unknown destinations and choose warning or blocking by risk. Document visibility gaps.",
+    "prerequisites": "Privacy-approved telemetry, managed test devices, approved and disallowed test destinations, licensing for any discovery or enforcement product, and known coverage limits.",
+    "test": "Use harmless markers in an isolated approved harness. Verify a disallowed test destination triggers the expected event and block, while the approved route works. Treat devices outside telemetry coverage as unknown.",
+    "next": "Request the allowlist, its owner, the telemetry coverage map and an exception sample. Do not submit real content to an outside tool.",
+    "sources": "AI tool discovery"
+  },
+  "agents": {
+    "title": "Agent ownership",
+    "question": "Who can explain and retire every agent and connection?",
+    "owner": "Agent service owner",
+    "evidence": "The lab invokes no agent. It has no inventory, connector permissions, delegated identities or owner records.",
+    "policy": "Require an accountable owner and backup, a stated purpose, an audience and a documented identity for each data source and action.",
+    "control": "Reconcile the agent inventory with connections and execution identities. Review least privilege. Restrict ownerless agents until reassignment or retirement.",
+    "prerequisites": "An authorized inventory, host-specific coverage and licensing, reviewer roles, a connector inventory and a named business sponsor.",
+    "test": "Reconcile an approved sample against its manifest. Simulate a departing owner on paper. Require a reachable backup, a successful approved read and denial of an out-of-scope read in a separately approved sandbox.",
+    "next": "Ask the service owner to map each agent to its data sources, authority, fallback owner and retirement procedure.",
+    "sources": "Agent governance"
+  },
+  "release": {
+    "title": "Release reviews",
+    "question": "Which change would invalidate an earlier approval?",
+    "owner": "Release manager",
+    "evidence": "No live agent package, approval record, deployment or recovery was observed.",
+    "policy": "Require a fresh review when a release changes the audience, data source, instructions, connection, permissions or actions.",
+    "control": "Bind sign-off to a specific version and configuration. Compare with the last approved version and retain a tested fallback. Review connected components separately.",
+    "prerequisites": "Versioned configuration, change diff, intended access matrix, independent approver, host-specific licensing and a known-good recovery package.",
+    "test": "Rehearse a changed connector with stale approval. Require the reviewer to stop release. Then verify a reviewed version against allowed and denied cases and demonstrate restoration of the prior version and permissions.",
+    "next": "Collect the version, approver, regression evidence and recovery owner. Keep release on hold if any item is missing.",
+    "sources": "Agent governance"
+  }
+}

@@ -9,7 +9,7 @@ from tests.acceptance import CASES, KEY
 def test_rebuild_all_artifacts(tmp_path):
     generate(load(), tmp_path)
     assert {p.name for p in tmp_path.iterdir()} == {
-        "before-after.csv", "report.html", "executive-summary.html"}
+        "before-after.csv", "report.html", "executive-summary.html", "readiness.csv", "readiness.html"}
     for path in tmp_path.iterdir():
         assert path.read_bytes() == (ROOT / "examples" / path.name).read_bytes()
         assert b"file://" not in path.read_bytes()
