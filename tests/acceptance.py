@@ -1,4 +1,8 @@
 """Run the same matrix checks offline with just Python, including in CI."""
+import csv
+from io import StringIO
+
+from consultation import consult, consultation_html, worksheet
 from lab import corrected, load, read, simulate
 from review import review
 
@@ -53,6 +57,19 @@ def check_review(data):
     assert simulate(data, rephrase=lambda _: "Unapproved") == simulate(data)
 
 
+def check_consultation(data):
+    plan = consult(data, review(data, simulate(data)))
+    rows = list(csv.DictReader(StringIO(worksheet(plan))))
+    assert len(rows) == 7 and not plan["blockers"]
+    assert {row["topic"] for row in rows} == {
+        "Sharing and ownership", "Sensitivity labels", "Data loss prevention",
+        "Retention", "Unapproved AI tools", "Agent ownership", "Release reviews"}
+    for row in rows:
+        assert row["decision"] == "Hold rollout" and row["tenant_status"] == "Unverified"
+        assert all(row.values())
+    assert 'href="readiness.csv"' in consultation_html(plan)
+
+
 if __name__ == "__main__":
     if not __debug__:
         raise SystemExit("Run without Python optimization to enable assertions")
@@ -62,4 +79,5 @@ if __name__ == "__main__":
         check_answer_key(data, state, role, qid)
     check_scope_and_business_continuity(data)
     check_review(data)
-    print(f"Policy, {len(CASES)} answers, continuity, rollback, retest and fallback passed")
+    check_consultation(data)
+    print(f"Policy, {len(CASES)} answers, continuity, rollback, retest, fallback and 7 consultation topics passed")

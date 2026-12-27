@@ -15,3 +15,9 @@
 The default run has no language model, network client or model credentials. A test can pass a trusted local callable as `answer(..., rephrase=callback)`. The adapter receives one sentence at a time, after access filtering, only when an approved alternate exists. Only an exact reviewed alternative for that sentence is accepted. Exceptions, blank text, new numbers and other unapproved output fall back to the original fact. The adapter cannot choose sources or change citations.
 
 Only the two mixed-question facts have alternatives. The tests use local functions to exercise the contract. They make no claim about an actual model.
+
+## Consultation boundaries
+
+Use the same access matrix and rollback results for the report and consultation. A question set can miss a readable document. Check every role and document pair, including items never requested. Show remaining mismatches and recovery failures to the responsible reviewer.
+
+Keep discussion progress in memory. The owner and next step are proposals for the fictional exercise. No click, clean access run or CSV row constitutes evidence of a live deployment. Keep source links in the reference notes so replay and CI never need online access.
